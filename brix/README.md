@@ -1,6 +1,7 @@
 # Brix qmlls completion patches
 
-This branch starts at Qt `v6.12.0` (`4332fbbb4c340463dc8cee36dda0c85d932122d8`).
+This branch starts at Qt `v6.12.1` (`935c3c01bc74fee3b8725ae502cd67bb99e3b7e2`); the same patches
+were first made on `v6.12.0` (`4332fbbb4c340463dc8cee36dda0c85d932122d8`).
 The changes in `src/qmlls/` also work with Qt's normal module build. They belong
 in the language server, so every LSP client can receive the same semantic results.
 
@@ -45,7 +46,7 @@ in the language server, so every LSP client can receive the same semantic result
 Run `brix/build.sh`. It builds `build-brix/qmlls` and runs Qt's existing completion
 suite plus the plain-LSP regression matrix in `brix/tests/completions.py`.
 
-This focused build requires an **exactly matching Qt 6.12.0 SDK**, including the
+This focused build requires an **exactly matching Qt 6.12.1 SDK**, including the
 private QmlLS archive and headers. It recompiles the modified server translation
 units and links the unchanged modules and moc code from that archive. These
 patches do not change private class layouts. If the distribution omits the

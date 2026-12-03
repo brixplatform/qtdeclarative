@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: BSD-3-Clause
 cmake_minimum_required(VERSION 3.25)
-project(BrixQmlls VERSION 6.12.0 LANGUAGES CXX)
+project(BrixQmlls VERSION 6.12.1 LANGUAGES CXX)
 
 # A focused rebuild against the matching Qt SDK. The installed QmlLS archive
 # supplies the unchanged server modules and their moc code; these complete
 # translation units replace its completion engine and request handler. No
 # private class layout or exported ABI is changed by this patch set.
-find_package(Qt6 6.12.0 EXACT REQUIRED COMPONENTS Core QmlLSPrivate)
+find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Core QmlLSPrivate)
 get_filename_component(qt_source "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 add_library(qmlls_completion OBJECT
     "${qt_source}/src/qmlls/qqmllscompletion.cpp"

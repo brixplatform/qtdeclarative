@@ -12,9 +12,9 @@ if [[ ! -f "$qt_libs/cmake/Qt6LanguageServerPrivate/Qt6LanguageServerPrivateConf
     # Some SDKs package the qmlls executable but omit the protocol SDK.
     dependency="$build/_deps/qtlanguageserver"
     prefix="$build/_deps/sdk"
-    revision=c536390c64fbd21ff2981280034be71d714727f8
+    revision=6260474531374b0a0d3fc3779901ebe837ed9e3d
     if [[ ! -d "$dependency/.git" ]]; then
-        git clone --depth 1 --branch v6.12.0 https://github.com/qt/qtlanguageserver.git "$dependency"
+        git clone --depth 1 --branch v6.12.1 https://github.com/qt/qtlanguageserver.git "$dependency"
     fi
     [[ $(git -C "$dependency" rev-parse HEAD) == "$revision" ]] || {
         echo 'Unexpected qtlanguageserver revision; refusing an unpinned dependency.' >&2
