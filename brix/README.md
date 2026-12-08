@@ -59,18 +59,19 @@ build path. The focused recipe is for the native Brix/Strata Linux package.
 
 ## Strata packaging
 
-Configure the editor with:
+Strata ships a server built by `brix/build-static.sh`, which Strata's
+`scripts/build-qmlls.sh` runs from a pinned commit of this branch. It builds a
+minimal static Qt (qtbase and qtlanguageserver at pinned commits, no GUI, ICU,
+D-Bus or system libraries) and this checkout's `qmlls` against it, with the
+QtQuick lint and completion plugins compiled in (`QT_QMLLS_STANDALONE_PLUGINS`;
+neither links QtQuick). The result links no Qt library, so a distribution Qt
+update cannot stop it starting, and reads QtQuick's types from the import paths
+the client passes. Beside it, `build-static/out/` holds the licence texts and a
+`SOURCES` notice of the exact commits, which Strata installs with it.
 
-```sh
-cmake -S ../editor -B ../editor/build \
-  -DSTRATA_QMLLS_EXECUTABLE="$PWD/build-brix/qmlls"
-```
-
-The editor installs this executable into its private tools directory and selects
-it before cache/PATH tools. Explicit user server paths still apply. This avoids
-replacing the distribution's `qmlls`, and keeps inference and parser recovery out
-of Strata. A build without this option continues to use its configured tools or
-an unmodified external server, with that server's capabilities and limitations.
+The focused build above stays the quick loop for working on the patches and
+running their tests. Moving to a newer Qt is a rebase of this branch and of the
+pins in both scripts, done when wanted rather than forced by a system update.
 
 ## Limits and upstreaming
 

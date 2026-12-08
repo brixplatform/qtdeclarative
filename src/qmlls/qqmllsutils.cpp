@@ -2027,8 +2027,11 @@ static std::optional<Location> createCppTypeLocation(const QString &fileName,
     for (const auto &module : headers.entryList({u"Qt*"_s}, QDir::Dirs | QDir::NoDotAndDotDot)) {
         const QDir directory(headers.filePath(module));
         candidates.append(directory.filePath(fileName));
-        candidates.append(directory.filePath(QLibraryInfo::version().toString()
-                                            + u'/' + module + u'/' + fileName));
+        // Private headers sit under a version directory. Try each one there
+        // rather than this build's Qt version: a standalone server built
+        // against its own Qt reads the headers of whichever Qt is installed.
+        for (const auto &version : directory.entryList({ u"[0-9]*"_s }, QDir::Dirs))
+            candidates.append(directory.filePath(version + u'/' + module + u'/' + fileName));
     }
     for (const auto &candidate : candidates)
         if (QFileInfo(candidate).isFile())
