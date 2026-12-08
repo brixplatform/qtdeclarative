@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: BSD-3-Clause
 set -euo pipefail
+# build.sh [--no-tests] [BUILD_DIR]
+# --no-tests builds only the server: packagers (Brix's installer) need the
+# executable, and the regression suites need Python and the Qt test modules.
+tests=ON
+if [[ "${1:-}" == --no-tests ]]; then tests=OFF; shift; fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
 build=${1:-"$repo/build-brix"}
 mkdir -p "$build"
@@ -27,6 +32,6 @@ if [[ ! -f "$qt_libs/cmake/Qt6LanguageServerPrivate/Qt6LanguageServerPrivateConf
     cmake --install "$build/_deps/protocol-build"
     extra=(-DQT_ADDITIONAL_PACKAGES_PREFIX_PATH="$prefix")
 fi
-cmake -S "$repo/brix" -B "$build" -GNinja -DCMAKE_BUILD_TYPE=Release "${extra[@]}"
+cmake -S "$repo/brix" -B "$build" -GNinja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=$tests "${extra[@]}"
 cmake --build "$build" --parallel 3
-ctest --test-dir "$build" --output-on-failure
+[[ $tests == OFF ]] || ctest --test-dir "$build" --output-on-failure
