@@ -11,8 +11,9 @@
 # system's QML types through the import paths its client passes.
 #
 # Qt is static, release, without GUI, ICU, D-Bus or plugin libraries from the
-# system, so the binary needs only the C and C++ runtimes. Each stage is kept
-# and redone only when its pin (or this checkout's commit) moves.
+# system, so the binary needs only the C and C++ runtimes (on macOS, also the
+# frameworks every Mac has). Each stage is kept and redone only when its pin (or
+# this checkout's commit) moves.
 set -euo pipefail
 
 readonly QT_VERSION=6.12.1
@@ -20,7 +21,7 @@ readonly QTBASE_URL=https://github.com/qt/qtbase.git
 readonly QTBASE_COMMIT=5af1a37e31a869cd6eb8a73d82e2c71a450e6634
 readonly LANGUAGESERVER_URL=https://github.com/qt/qtlanguageserver.git
 readonly LANGUAGESERVER_COMMIT=6260474531374b0a0d3fc3779901ebe837ed9e3d
-readonly JOBS="${BRIX_BUILD_JOBS:-$(nproc)}"
+readonly JOBS="${BRIX_BUILD_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}"
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 build=${1:-"$repo/build-static"}
