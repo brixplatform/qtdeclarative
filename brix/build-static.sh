@@ -120,15 +120,20 @@ write_notices() {
 
 # The server's own Qt has no QML modules or headers: QtQuick's types and the
 # headers that go-to-definition opens are the installed Qt's. Qt reads qt.conf
-# beside a static executable too. Only these two paths are named: the plugin
-# path stays the server's own, so it never loads a plugin built for a shared Qt.
+# beside a static executable too. Only these paths are named (the libraries' for
+# the headers inside macOS's frameworks): the plugin path stays the server's own,
+# so it never loads a plugin built for a shared Qt.
 write_qt_conf() {
-    local qtpaths system_qml system_headers
+    local qtpaths system_qml system_headers system_libraries
     qtpaths="$(command -v qtpaths6 || echo /usr/lib/qt6/bin/qtpaths6)"
     system_qml="$("$qtpaths" --query QT_INSTALL_QML 2>/dev/null)" || system_qml=""
     system_headers="$("$qtpaths" --query QT_INSTALL_HEADERS 2>/dev/null)" || system_headers=""
     [[ -n "$system_qml" ]] || { say "no installed Qt QML directory found (qtpaths6)"; exit 1; }
     printf '[Paths]\nQmlImports=%s\nHeaders=%s\n' "$system_qml" "$system_headers" >"$out/qt.conf"
+    if [[ $(uname -s) == Darwin ]]; then
+        system_libraries="$("$qtpaths" --query QT_INSTALL_LIBS 2>/dev/null)" || system_libraries=""
+        [[ -z "$system_libraries" ]] || printf 'Libraries=%s\n' "$system_libraries" >>"$out/qt.conf"
+    fi
 }
 
 build_qtbase

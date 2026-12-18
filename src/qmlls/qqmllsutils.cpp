@@ -2024,15 +2024,23 @@ static std::optional<Location> createCppTypeLocation(const QString &fileName,
         candidates.append(QDir(directory).filePath(fileName));
     const QDir headers(QLibraryInfo::path(QLibraryInfo::HeadersPath));
     candidates.append(headers.filePath(fileName));
-    for (const auto &module : headers.entryList({u"Qt*"_s}, QDir::Dirs | QDir::NoDotAndDotDot)) {
-        const QDir directory(headers.filePath(module));
+    const auto addModule = [&](const QString &module, const QDir &directory) {
         candidates.append(directory.filePath(fileName));
         // Private headers sit under a version directory. Try each one there
         // rather than this build's Qt version: a standalone server built
         // against its own Qt reads the headers of whichever Qt is installed.
         for (const auto &version : directory.entryList({ u"[0-9]*"_s }, QDir::Dirs))
             candidates.append(directory.filePath(version + u'/' + module + u'/' + fileName));
-    }
+    };
+    for (const auto &module : headers.entryList({u"Qt*"_s}, QDir::Dirs | QDir::NoDotAndDotDot))
+        addModule(module, QDir(headers.filePath(module)));
+#ifdef Q_OS_MACOS
+    // A Qt built as frameworks keeps the private headers only inside them.
+    const QDir libraries(QLibraryInfo::path(QLibraryInfo::LibrariesPath));
+    for (const auto &framework : libraries.entryList({u"Qt*.framework"_s}, QDir::Dirs))
+        addModule(QString(framework).remove(u".framework"_s),
+                  QDir(libraries.filePath(framework + u"/Headers"_s)));
+#endif
     for (const auto &candidate : candidates)
         if (QFileInfo(candidate).isFile())
             return Location{ candidate, location, endPosition };
